@@ -73,6 +73,9 @@
 
     <!-- 数据列表 -->
     <div class="surface-card" style="padding: 0; overflow: hidden;">
+      <div style="display: flex; justify-content: flex-end; padding: 12px 20px 0;">
+        <span class="muted" style="font-size: 12px;">{{ dataAsOf ? `数据截至 ${dataAsOf}` : '暂无数据' }}</span>
+      </div>
       <el-table
         :data="pagedList"
         stripe
@@ -205,6 +208,8 @@ const summary = ref({})
 const trend = ref([])
 const rows = ref([])
 const total = ref(0)
+// 数据截至日期：后端按类型全量计算，与年份筛选/分页无关
+const dataAsOf = ref('')
 
 // 分页状态
 const page = ref(1)
@@ -348,6 +353,7 @@ async function loadData() {
       trend.value = res.trend || []
       rows.value = res.rows || []
       total.value = res.total || 0
+      dataAsOf.value = res.dataAsOf || ''
       // 仅在「全部年份」查询时刷新年份选项，选中具体年份后不再覆盖
       if (!selectedYear.value) {
         allYears.value = extractYears(res.trend)

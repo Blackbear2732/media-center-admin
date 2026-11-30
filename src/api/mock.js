@@ -1291,7 +1291,12 @@ export function mediaListData(params) {
         .map(([month, v]) => ({ month, views: v.views, likes: v.likes }))
         .sort((a, b) => a.month.localeCompare(b.month))
 
-    return { summary, trend, total: filtered.length, rows }
+    // 数据截至：按类型全量取最晚发布日期，与年份筛选/分页无关
+    const dataAsOf = allList.length
+        ? allList.reduce((max, d) => (d.date > max ? d.date : max), allList[0].date)
+        : ''
+
+    return { summary, trend, total: filtered.length, rows, dataAsOf }
 }
 
 export const announcements = [
