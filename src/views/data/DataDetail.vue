@@ -33,10 +33,14 @@
     <div class="surface-card" style="padding: 24px; margin-bottom: 24px;">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <div style="font-weight: 600;">月度趋势（{{ isWx ? '阅读' : '播放' }}量）</div>
-        <el-select v-model="selectedYear" style="width: 140px;" aria-label="年份筛选">
-          <el-option label="全部年份" value="" />
-          <el-option v-for="y in yearOptions" :key="y" :label="y + '年'" :value="y" />
-        </el-select>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <!-- 数据截至：全类型全量，与年份筛选/分页无关；全页仅此一处展示 -->
+          <span class="muted" style="font-size: 12px;">{{ dataAsOf ? `数据截至 ${dataAsOf}` : '暂无数据' }}</span>
+          <el-select v-model="selectedYear" style="width: 140px;" aria-label="年份筛选">
+            <el-option label="全部年份" value="" />
+            <el-option v-for="y in yearOptions" :key="y" :label="y + '年'" :value="y" />
+          </el-select>
+        </div>
       </div>
       <div class="trend-scroll">
         <div class="trend-track" :style="{ minWidth: trendMinWidth }">
@@ -73,9 +77,6 @@
 
     <!-- 数据列表 -->
     <div class="surface-card" style="padding: 0; overflow: hidden;">
-      <div style="display: flex; justify-content: flex-end; padding: 12px 20px 0;">
-        <span class="muted" style="font-size: 12px;">{{ dataAsOf ? `数据截至 ${dataAsOf}` : '暂无数据' }}</span>
-      </div>
       <el-table
         :data="pagedList"
         stripe
