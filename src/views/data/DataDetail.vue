@@ -109,7 +109,8 @@
             <span style="color: var(--accent);">{{ formatNumber(row.likes) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="recommends" label="推荐" width="120" sortable="custom" :sort-orders="SORT_ORDERS">
+        <!-- 推荐量仅视频号有该指标，推文页整列不渲染（与「类型」「操作」列同一判断条件） -->
+        <el-table-column v-if="!isWx" prop="recommends" label="推荐" width="120" sortable="custom" :sort-orders="SORT_ORDERS">
           <template #default="{ row }">
             <span style="color: var(--brand);">{{ formatNumber(row.recommends) }}</span>
           </template>
