@@ -792,6 +792,14 @@ export const adminApi = {
         ? delay({ month: month || new Date().toISOString().slice(0, 7), activities: [], rows: [] })
         : request.get('/admin/participations/matrix', { params: { month } }),
 
+    // 参与情况默认月份：最近有参与行为的月份，避免默认落在无数据的当前月
+    participationDefaultMonth: () => USE_MOCK
+        ? delay((() => {
+            const d = new Date()
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+        })())
+        : request.get('/admin/participations/default-month'),
+
     evaluationTemplate: () => USE_MOCK
         ? delay(mock.evaluationTemplate)
         : request.get('/admin/evaluations/template'),

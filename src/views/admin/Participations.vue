@@ -179,7 +179,14 @@ import { useDelayedLoading } from '@/utils/loading'
 
 const loading = useDelayedLoading()
 const matrixLoading = useDelayedLoading()
-const month = ref(new Date().toISOString().slice(0, 7))
+
+// 本地时区的当前月（不要用 toISOString，它按 UTC 取，月初凌晨会少一个月）
+function localMonth() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
+
+const month = ref(localMonth())
 const keyword = ref('')
 const view = ref('person')
 const data = ref({ month: '', memberCount: 0, idleCount: 0, rows: [] })
@@ -259,7 +266,18 @@ function onMonthChange() {
   if (view.value === 'matrix') loadMatrix()
 }
 
-onMounted(load)
+onMounted(async () => {
+  // 默认月份取「最近有参与数据的月份」，避免月初打开时全是 0
+  try {
+    const m = await adminApi.participationDefaultMonth()
+    if (typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)) {
+      month.value = m
+    }
+  } catch (e) {
+    console.warn('获取默认月份失败，使用当前月', e)
+  }
+  load()
+})
 </script>
 
 <style scoped>

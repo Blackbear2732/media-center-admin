@@ -207,7 +207,9 @@ const detailVisible = ref(false)
 const currentEval = ref(null)
 
 // 本人当月参与情况（只读；后端按登录人收敛，不返回其他人）
-const pMonth = ref(new Date().toISOString().slice(0, 7))
+// 用本地时区取当前月，避免 toISOString 在月初凌晨按 UTC 少算一个月
+const now = new Date()
+const pMonth = ref(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)
 const participation = ref(null)
 const pLoading = useDelayedLoading()
 
