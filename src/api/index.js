@@ -171,6 +171,25 @@ export const userApi = {
     myEvaluations: () => USE_MOCK
         ? delay((mock.evaluations || []).filter(e => e.member === me().name))
         : request.get('/user/evaluations'),
+
+    // 部员查看本人当月参与情况：复用管理端聚合接口，后端按登录人只返回本人
+    myParticipation: (month) => USE_MOCK
+        ? delay({
+            month: month || new Date().toISOString().slice(0, 7),
+            memberCount: 1,
+            idleCount: 1,
+            rows: [{
+                userId: me().id,
+                name: me().name,
+                deptId: me().deptId,
+                deptName: '',
+                roleLabel: '部员',
+                checkinDays: 0, meetingPresent: 0, meetingLate: 0, meetingLeave: 0, meetingAbsent: 0,
+                taskJoined: 0, taskAttended: 0, taskAbsent: 0, materialCount: 0,
+                evaluated: false, level: null, evalTotal: null, lastActiveDate: '', idle: true
+            }]
+        })
+        : request.get('/admin/participations', { params: { month } }),
 }
 
 /* ================= 消息 F-07 ================= */

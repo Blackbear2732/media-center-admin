@@ -7,6 +7,80 @@
       </div>
     </div>
 
+    <!-- 本月参与情况：只读，与「参与情况」页同一口径，数据仅本人 -->
+    <div v-loading="pLoading" class="surface-card participation-card">
+      <div class="flex-between" style="margin-bottom: 12px;">
+        <div>
+          <div class="section-title" style="margin-bottom: 2px;">参与情况</div>
+          <div class="muted" style="font-size: 12px;">数据来源：打卡、会议签到、任务点名、素材上传</div>
+        </div>
+        <el-date-picker
+          v-model="pMonth"
+          type="month"
+          value-format="YYYY-MM"
+          :clearable="false"
+          size="small"
+          style="width: 130px"
+          @change="loadParticipation"
+        />
+      </div>
+
+      <div v-if="!participation" class="muted" style="font-size: 13px; padding: 4px 0;">
+        本月暂无参与记录，如有参与请提醒部长补录。
+      </div>
+      <div v-else-if="participation.idle" class="muted" style="font-size: 13px; padding: 4px 0;">
+        本月暂无打卡、会议、任务与素材记录；这不代表数据丢失，如已参与请提醒部长补录。
+      </div>
+      <div v-else class="p-grid">
+        <div class="p-tile">
+          <div class="p-label">打卡</div>
+          <div class="p-value">{{ participation.checkinDays }}<span class="p-unit">天</span></div>
+        </div>
+        <div class="p-tile">
+          <div class="p-label">会议 到/迟/假/缺</div>
+          <div class="p-value">
+            <span style="color:#67c23a;">{{ participation.meetingPresent }}</span>
+            <span class="p-sep">/</span>
+            <span style="color:#e6a23c;">{{ participation.meetingLate }}</span>
+            <span class="p-sep">/</span>
+            <span>{{ participation.meetingLeave }}</span>
+            <span class="p-sep">/</span>
+            <span style="color:#f56c6c;">{{ participation.meetingAbsent }}</span>
+          </div>
+        </div>
+        <div class="p-tile">
+          <div class="p-label">任务 报名/参与/缺席</div>
+          <div class="p-value">
+            {{ participation.taskJoined }}
+            <span class="p-sep">/</span>
+            <span style="color:#67c23a;">{{ participation.taskAttended }}</span>
+            <span class="p-sep">/</span>
+            <span style="color:#f56c6c;">{{ participation.taskAbsent }}</span>
+          </div>
+        </div>
+        <div class="p-tile">
+          <div class="p-label">素材上传</div>
+          <div class="p-value">{{ participation.materialCount }}<span class="p-unit">个</span></div>
+        </div>
+        <div class="p-tile">
+          <div class="p-label">本月考评</div>
+          <div class="p-value">
+            <template v-if="participation.evaluated">
+              {{ getEvalLevelLabel(participation.level) }}
+              <span class="p-unit">{{ participation.evalTotal }} 分</span>
+            </template>
+            <span v-else class="muted" style="font-size: 13px;">未发布</span>
+          </div>
+        </div>
+        <div class="p-tile">
+          <div class="p-label">最近参与</div>
+          <div class="p-value" style="font-size: 14px;">
+            {{ participation.lastActiveDate || '从未参与' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div v-loading="loading" class="eval-list">
       <el-empty v-if="!loading && list.length === 0" description="暂无考评记录" />
 
@@ -132,12 +206,31 @@ const loading = useDelayedLoading()
 const detailVisible = ref(false)
 const currentEval = ref(null)
 
+// 本人当月参与情况（只读；后端按登录人收敛，不返回其他人）
+const pMonth = ref(new Date().toISOString().slice(0, 7))
+const participation = ref(null)
+const pLoading = useDelayedLoading()
+
+async function loadParticipation() {
+  pLoading.value = true
+  try {
+    const res = await userApi.myParticipation(pMonth.value)
+    participation.value = (res && res.rows && res.rows[0]) || null
+  } catch (e) {
+    console.error('加载参与情况失败', e)
+    participation.value = null
+  } finally {
+    pLoading.value = false
+  }
+}
+
 function viewDetail(item) {
   currentEval.value = item
   detailVisible.value = true
 }
 
 onMounted(async () => {
+  loadParticipation()
   loading.value = true
   try {
     const res = await userApi.myEvaluations()
@@ -239,5 +332,42 @@ onMounted(async () => {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
+}
+
+/* 本月参与情况 */
+.participation-card {
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.p-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.p-tile {
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.p-label {
+  font-size: 12px;
+  color: var(--text-sub);
+  margin-bottom: 4px;
+}
+.p-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.p-unit {
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--text-sub);
+  margin-left: 2px;
+}
+.p-sep {
+  color: #cbd5e1;
+  margin: 0 2px;
+  font-weight: normal;
 }
 </style>
