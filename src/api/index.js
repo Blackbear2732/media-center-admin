@@ -787,6 +787,11 @@ export const adminApi = {
         })())
         : request.get('/admin/participations', { params: { month } }),
 
+    // 参与情况-活动视图：当月会议/任务为列、成员为行的状态矩阵
+    participationMatrix: (month) => USE_MOCK
+        ? delay({ month: month || new Date().toISOString().slice(0, 7), activities: [], rows: [] })
+        : request.get('/admin/participations/matrix', { params: { month } }),
+
     evaluationTemplate: () => USE_MOCK
         ? delay(mock.evaluationTemplate)
         : request.get('/admin/evaluations/template'),
