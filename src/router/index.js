@@ -75,6 +75,7 @@ const routes = [
                     { path: 'members', component: () => import('@/views/admin/Members.vue'), meta: { title: '成员管理' } },
                     { path: 'tasks', component: () => import('@/views/admin/Tasks.vue'), meta: { title: '任务参与' } },
                     { path: 'meetings', component: () => import('@/views/admin/Meetings.vue'), meta: { title: '会议管理' } },
+          { path: 'participations', component: () => import('@/views/admin/Participations.vue'), meta: { title: '参与情况' } },
                     { path: 'evaluations', component: () => import('@/views/admin/Evaluations.vue'), meta: { title: '考评管理' } },
                     { path: 'eval-templates', component: () => import('@/views/admin/eval-templates.vue'), meta: { title: '考评模板' } },
                     { path: 'materials', component: () => import('@/views/admin/Materials.vue'), meta: { title: '本部门素材' } },

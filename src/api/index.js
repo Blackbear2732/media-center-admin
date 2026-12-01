@@ -746,6 +746,28 @@ export const adminApi = {
             : mock.evaluations.filter(e => Number(e.deptId) === Number(deptId)))
         : request.get('/admin/evaluations', { params: { deptId } }),
 
+    // 参与情况：后端按人聚合当月打卡/会议/任务/素材/考评，前端只展示
+    participations: (month) => USE_MOCK
+        ? delay((() => {
+            const rows = (mock.members || []).map(m => ({
+                userId: m.id || m.userId,
+                name: m.name,
+                deptId: m.deptId,
+                deptName: m.deptName || '',
+                roleLabel: Number(m.role) === 2 ? '中心主任' : Number(m.role) === 1 ? '部长' : '部员',
+                checkinDays: 0, meetingPresent: 0, meetingLate: 0, meetingLeave: 0, meetingAbsent: 0,
+                taskJoined: 0, taskAttended: 0, taskAbsent: 0, materialCount: 0,
+                evaluated: false, level: null, evalTotal: null, lastActiveDate: '', idle: true
+            }))
+            return {
+                month: month || new Date().toISOString().slice(0, 7),
+                memberCount: rows.length,
+                idleCount: rows.length,
+                rows
+            }
+        })())
+        : request.get('/admin/participations', { params: { month } }),
+
     evaluationTemplate: () => USE_MOCK
         ? delay(mock.evaluationTemplate)
         : request.get('/admin/evaluations/template'),

@@ -122,6 +122,26 @@
           :header-cell-style="{ background: '#f8fafc' }"
           :default-sort="{ prop: 'currentTotal', order: 'descending' }"
       >
+        <el-table-column type="expand" width="36">
+          <template #default="{ row }">
+            <div style="padding: 6px 16px 12px 48px;">
+              <div class="muted" style="font-size: 12px; margin-bottom: 6px;">本月参与明细（分数依据）</div>
+              <div v-if="summaryItems(row).length" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <el-tag
+                  v-for="(it, i) in summaryItems(row)"
+                  :key="i"
+                  size="small"
+                  effect="plain"
+                  :type="it.sourceKey === 'dynamic' ? 'warning' : 'info'"
+                >
+                  {{ it.label }} +{{ it.score }}
+                </el-tag>
+              </div>
+              <div v-else class="muted" style="font-size: 12px;">本月暂无打卡、会议或任务参与记录</div>
+            </div>
+          </template>
+        </el-table-column>
+
         <el-table-column prop="name" label="姓名" width="90" fixed="left" />
 
         <el-table-column label="基础自动分" width="110" align="center">
@@ -390,6 +410,24 @@ async function loadPreview() {
 // 👇 每次修改输入框，立刻同步计算 currentTotal
 function handleScoreChange(row) {
   row.currentTotal = Number(row.autoScore || 0) + Number(row.taskExtraScore || 0) + Number(row.manualScore || 0)
+}
+
+// 预览里的参与明细：打卡按天合并成一条，避免几十个「打卡 +0.5」堆叠
+function summaryItems(row) {
+  const items = row.items || []
+  const result = []
+  const checkin = items.filter(it => it.sourceKey === 'checkin')
+  if (checkin.length) {
+    result.push({
+      label: `打卡 ${checkin.length} 天`,
+      score: checkin.reduce((sum, it) => sum + Number(it.score || 0), 0),
+      sourceKey: 'checkin'
+    })
+  }
+  items.filter(it => it.sourceKey !== 'checkin').forEach(it => {
+    result.push({ label: it.itemName, score: it.score, sourceKey: it.sourceKey })
+  })
+  return result
 }
 
 async function submitEvaluation() {

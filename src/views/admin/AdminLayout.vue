@@ -107,6 +107,16 @@ async function loadMenus() {
   if (canDevices && !list.some(m => m.path === 'devices')) {
     list.push({ path: 'devices', label: '设备管理' })
   }
+  // 参与情况：部长/主任的只读汇总页，不依赖部门模块配置，放在考评管理之前
+  if (!list.some(m => m.path === 'participations')) {
+    const anchor = list.findIndex(m => m.path === 'evaluations')
+    const item = { path: 'participations', label: '参与情况' }
+    if (anchor >= 0) {
+      list.splice(anchor, 0, item)
+    } else {
+      list.push(item)
+    }
+  }
   // 被授权打卡管理的部员：仅保留概览与打卡管理菜单
   if (!userStore.isMinister && !userStore.isDirector && userStore.isCheckinManager) {
     list = list.filter(m => m.path === 'checkins' || m.path === 'overview')
