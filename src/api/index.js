@@ -774,9 +774,10 @@ export const adminApi = {
                 deptId: m.deptId,
                 deptName: m.deptName || '',
                 roleLabel: Number(m.role) === 2 ? '中心主任' : Number(m.role) === 1 ? '部长' : '部员',
+                role: Number(m.role) || 0,
                 checkinDays: 0, meetingPresent: 0, meetingLate: 0, meetingLeave: 0, meetingAbsent: 0,
                 taskJoined: 0, taskAttended: 0, taskAbsent: 0, materialCount: 0,
-                evaluated: false, level: null, evalTotal: null, lastActiveDate: '', idle: true
+                evaluated: false, level: null, evalTotal: null, lastActiveDate: '', idle: true, score: 0
             }))
             return {
                 month: month || new Date().toISOString().slice(0, 7),
