@@ -104,20 +104,26 @@
           </div>
 
           <div v-else v-for="id in task.equipmentIds" :key="id" class="flex-between" style="padding: 8px 0; border-bottom: 1px dashed var(--border);">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-weight: 500; font-size: 14px;">{{ deviceName(id) }}</span>
-              <el-tag v-if="deviceStatus(id) === 1" size="small" type="warning">外借中</el-tag>
-              <el-tag v-else-if="deviceStatus(id) === 0" size="small" type="success">在库</el-tag>
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-weight: 500; font-size: 14px;">{{ deviceName(id) }}</span>
+                <el-tag v-if="taskTakeStatus(id) === 1" size="small" type="warning">本任务已取走</el-tag>
+                <el-tag v-else-if="deviceStatus(id) === 1" size="small" type="info">外借中</el-tag>
+                <el-tag v-else-if="deviceStatus(id) === 0" size="small" type="success">在库</el-tag>
+              </div>
+              <span v-if="taskTakeStatus(id) === 1 && taskEquipmentRow(id)" class="muted" style="font-size: 12px;">
+                {{ taskEquipmentRow(id).takeByName || '未知' }} 于 {{ taskEquipmentRow(id).takeTime || '—' }} 取走
+              </span>
             </div>
             <div style="display: flex; align-items: center; gap: 8px;">
               <el-button
-                  v-if="canManageDevices && deviceStatus(id) === 0"
+                  v-if="canManageDevices && taskTakeStatus(id) === 0 && deviceStatus(id) === 0"
                   link type="primary"
                   size="small"
                   @click="takeEquipment(id)"
               >取走</el-button>
               <el-button
-                  v-if="canManageDevices && deviceStatus(id) === 1"
+                  v-if="canManageDevices && taskTakeStatus(id) === 1"
                   link type="primary"
                   size="small"
                   @click="returnEquipment(id)"
@@ -309,6 +315,15 @@ const deviceStatus = (id) => {
   return dev ? Number(dev.status) : 0
 }
 
+// 当前任务下的设备取还记录：取走/归还按钮只按本任务状态判断，避免任务 B 误显示归还
+const taskEquipmentRow = (id) =>
+    (task.value.equipments || []).find(e => Number(e.equipmentId) === Number(id))
+
+const taskTakeStatus = (id) => {
+  const row = taskEquipmentRow(id)
+  return row ? Number(row.takeStatus || 0) : 0
+}
+
 // 摄制部从设备库取走设备
 async function takeEquipment(deviceId) {
   try {
@@ -321,7 +336,7 @@ async function takeEquipment(deviceId) {
   }
   try {
     await deviceApi.takeEquipment(deviceId, route.params.id)
-    await loadGlobalDevices()
+    await Promise.all([loadGlobalDevices(), loadTask(true)])
     ElMessage.success('已取走设备')
   } catch (e) {
     ElMessage.error('取走失败，请稍后重试')
@@ -340,7 +355,7 @@ async function returnEquipment(deviceId) {
   }
   try {
     await deviceApi.returnEquipment(deviceId, route.params.id)
-    await loadGlobalDevices()
+    await Promise.all([loadGlobalDevices(), loadTask(true)])
     ElMessage.success('设备已归还')
   } catch (e) {
     ElMessage.error('归还失败，请稍后重试')
@@ -617,8 +632,8 @@ async function saveScore() {
 }
 
 // ---------------- 数据加载 ----------------
-async function loadTask() {
-  loading.value = true
+async function loadTask(silent = false) {
+  if (!silent) loading.value = true
   try {
     const res = await taskApi.detail(route.params.id)
     if (res) {
@@ -626,11 +641,12 @@ async function loadTask() {
       if (!task.value.participants) task.value.participants = []
       if (!task.value.signups) task.value.signups = []
       if (!task.value.equipmentIds) task.value.equipmentIds = []
+      if (!task.value.equipments) task.value.equipments = []
     }
   } catch (e) {
     console.error('加载任务失败', e)
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
 }
 

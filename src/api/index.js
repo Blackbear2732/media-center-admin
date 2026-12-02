@@ -1271,6 +1271,13 @@ export const adminApi = {
     // D-19 摄制部：设备申请审核
     deviceApplications: () => USE_MOCK ? delay(mock.deviceApplications) : request.get('/admin/device-applications'),
 
+    // 设备使用记录：个人申请 + 任务借用（后端统一按取走时间倒序）
+    deviceUsage: () => USE_MOCK
+        ? delay((mock.deviceApplications || [])
+            .filter(d => [1, 3, 4].includes(Number(d.status)))
+            .map(d => ({ ...d, usageType: 'personal' })))
+        : request.get('/admin/device-usage'),
+
     // 更新任务关联的设备清单（equipmentIds）
     updateTaskDevices: (taskId, equipmentIds) => USE_MOCK
         ? delay((() => {

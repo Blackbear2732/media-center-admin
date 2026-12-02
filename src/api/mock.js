@@ -341,6 +341,10 @@ export const tasks = [
         id: 1, title: '2024 秋季运动会开幕式报道', status: 0, startTime: '2024-11-05 08:00', endTime: '2024-11-05 12:00', // 👈 0筹备
         location: '学校田径场', themeTag: '体育比赛', tags: ['运动会','新闻报道'],
         deptIds: [105, 104], relatedDeptIds: [102], equipmentIds: [2, 9], // 👈 部门 deptIds / 设备 equipmentIds
+        equipments: [
+            { id: 1, taskId: 1, equipmentId: 2, takeStatus: 1, takeBy: 1003, takeByName: '刘铂羽', takeTime: '2024-11-05 08:10', returnTime: '' },
+            { id: 2, taskId: 1, equipmentId: 9, takeStatus: 0, takeBy: null, takeByName: '', takeTime: '', returnTime: '' }
+        ],
         description: '负责开幕式全程图文与视频素材采集，当天 18:00 前完成初稿。',
         participants: [
             { name: '徐钰婷', deptId: 105, extraScore: 2, scoreReason: '开幕式现场报道及时，文笔优秀' },
@@ -476,7 +480,7 @@ export const messages = [
 // 设备状态：0可用 1借出 2维修 3报废
 export const deviceList = [
     { id: 1, code: 'SJ-001', name: '图形工作站', model: '联想 (i7-12700F/16G)', buyDate: '2025-03-01', status: 0, remark: '含显示器27寸、键鼠、HDMI线及转换器', stock: 1 },
-    { id: 2, code: 'SJ-002', name: '佳能 R6 单反相机 - 1号', model: '佳能 EOS R6', buyDate: '2023-03-01', status: 1, remark: '含：RF24-105 普通镜头、电池及充电器', stock: 1 },
+    { id: 2, code: 'SJ-002', name: '佳能 R6 单反相机 - 1号', model: '佳能 EOS R6', buyDate: '2023-03-01', status: 1, takenByName: '刘铂羽', takeTime: '2024-11-05 08:10', taskId: 1, taskTitle: '2024 秋季运动会开幕式报道', remark: '含：RF24-105 普通镜头、电池及充电器', stock: 1 },
     { id: 3, code: 'SJ-003', name: '佳能 R6 单反相机 - 2号', model: '佳能 EOS R6', buyDate: '2023-03-01', status: 0, remark: '含：RF24-105 普通镜头、电池及充电器', stock: 1 },
     { id: 4, code: 'SJ-004', name: '佳能 R6 Mark II 单反 - 1号', model: '佳能 EOS R6 Mark II', buyDate: '2025-03-01', status: 0, remark: '含：普通镜头、备用电池', stock: 1 },
     { id: 5, code: 'SJ-005', name: '佳能 R6 Mark II 单反 - 2号', model: '佳能 EOS R6 Mark II', buyDate: '2025-03-01', status: 0, remark: '含：红圈镜头、备用电池', stock: 1 },

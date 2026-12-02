@@ -59,6 +59,15 @@
               </el-tag>
             </template>
           </el-table-column>
+          <el-table-column label="借用人" width="100">
+            <template #default="{ row }">{{ row.takenByName || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="取走时间" width="150">
+            <template #default="{ row }">{{ row.takeTime || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="借用任务" min-width="160" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.taskTitle || '—' }}</template>
+          </el-table-column>
           <el-table-column prop="remark" label="备注 / 配件清单" min-width="200" show-overflow-tooltip />
           <el-table-column label="操作" width="150" fixed="right">
             <template #default="{ row }">
@@ -116,8 +125,15 @@
             <template #default="{ row }">{{ getDeptLabel(row.deptId) }}</template>
           </el-table-column>
           <el-table-column prop="phone" label="联系电话" width="140" />
-          <el-table-column prop="startTime" label="开始" width="140" />
-          <el-table-column prop="endTime" label="结束" width="140" />
+          <el-table-column label="关联任务 / 用途" min-width="180" show-overflow-tooltip>
+            <template #default="{ row }">{{ row.taskTitle || row.purpose || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="取走时间" width="150">
+            <template #default="{ row }">{{ row.pickupTime || '—' }}</template>
+          </el-table-column>
+          <el-table-column label="归还时间" width="150">
+            <template #default="{ row }">{{ row.returnTime || '—' }}</template>
+          </el-table-column>
           <el-table-column prop="status" label="状态" width="100">
             <template #default="{ row }">
               <el-tag :type="getApplyStatusType(row.status)" size="small">
@@ -219,11 +235,14 @@ const form = reactive(emptyForm())
 async function load() {
   loading.value = true
   try {
-    devices.value = await adminApi.devices()
-    applications.value = await adminApi.deviceApplications()
-    usage.value = applications.value.filter(a =>
-      Number(a.status) === APPLY_STATUS.USING || Number(a.status) === APPLY_STATUS.APPROVED
-    )
+    const [deviceList, applicationList, usageList] = await Promise.all([
+      adminApi.devices(),
+      adminApi.deviceApplications(),
+      adminApi.deviceUsage()
+    ])
+    devices.value = deviceList
+    applications.value = applicationList
+    usage.value = usageList
   } finally { loading.value = false }
 }
 

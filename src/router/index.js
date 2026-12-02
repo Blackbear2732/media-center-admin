@@ -152,6 +152,7 @@ const adminChunks = () => [
     import('@/views/admin/Members.vue'),
     import('@/views/admin/Tasks.vue'),
     import('@/views/admin/Meetings.vue'),
+    import('@/views/admin/Participations.vue'),
     import('@/views/admin/Evaluations.vue'),
     import('@/views/admin/eval-templates.vue'),
     import('@/views/admin/Materials.vue'),
